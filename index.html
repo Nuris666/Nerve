@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NERV Tactical Command & Control System</title>
+  <!-- SEO Tags -->
+  <meta name="description" content="NERV Tactical Command Center web interface inspired by Neon Genesis Evangelion. Fully interactive tactical grid, pilot synchronization canvas, MAGI consensus voting engine, procedural synthesizer, and command terminal.">
+  <meta name="keywords" content="Evangelion, NERV, MAGI, Eva-01, Shinji Ikari, Ramiel, Anime, Web App, Interactive Command Center">
+  <meta name="author" content="Antigravity">
+  
+  <!-- Font integration: Google Font Share Tech Mono for authentic retro terminal typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="crt-glow">
+  <!-- Scanline CRT Effect overlays -->
+  <div class="crt-scanlines"></div>
+  <div class="crt-flicker"></div>
+  <div class="glitch-overlay" id="glitch-overlay"></div>
+
+  <!-- Main System Wrapper -->
+  <div class="system-container" id="system-container">
+    
+    <!-- HEADER BAR -->
+    <header class="system-header">
+      <div class="header-left">
+        <div class="security-level flashing-green" id="security-badge">
+          <span class="sec-label">SECURITY STATUS</span>
+          <span class="sec-value" id="security-text">CODE CLEAR</span>
+        </div>
+        <div class="sys-time-container">
+          <span class="label">SYS_TIME:</span>
+          <span class="value" id="system-time">00:00:00:00</span>
+        </div>
+      </div>
+      
+      <div class="header-center">
+        <div class="logo-wrapper">
+          <!-- Inline Logo or Img Logo -->
+          <img src="assets/logo.svg" alt="NERV Emblem" class="nerv-logo-img">
+        </div>
+        <div class="header-titles">
+          <h1>NERV TACTICAL SYSTEMS</h1>
+          <p class="subtitle font-neon">GEHIRN TECHNOLOGY CORP / CENTRAL DOGMA MODULE</p>
+        </div>
+      </div>
+      
+      <div class="header-right">
+        <!-- Audio and Tactical Controls -->
+        <div class="control-btn-group">
+          <button class="header-btn" id="btn-audio-toggle" title="Toggle System Audio">
+            <span class="btn-icon">🔇</span> AUDIO: <span id="audio-status-label" class="status-off">OFF</span>
+          </button>
+          <button class="header-btn alert-trigger-btn" id="btn-emergency" title="Trigger Emergency Siren">
+            🚨 EMERGENCY
+          </button>
+          <button class="header-btn hazard-btn" id="btn-self-destruct" title="Initiate Self Destruct Sequence">
+            ☠️ OVERRIDE
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- GRID LAYOUT PANELS -->
+    <main class="system-grid">
+      
+      <!-- LEFT PANEL: MAGI & PILOT SYNC -->
+      <section class="panel-left flex-col gap-10">
+        
+        <!-- PILOT SYNCHRONIZATION MONITOR -->
+        <div class="panel-block flex-grow" id="panel-sync">
+          <div class="panel-title">
+            <span class="title-hex">⬡</span>
+            <h2>PILOT SYNCHRONIZATION RATE</h2>
+            <span class="status-indicator active-pulse"></span>
+          </div>
+          <div class="panel-body flex-col gap-10">
+            <!-- Selector for active Evangelion pilot -->
+            <div class="pilot-selector-grid">
+              <button class="pilot-tab active" data-pilot="shinji">EVA-01 (SHINJI)</button>
+              <button class="pilot-tab" data-pilot="rei">EVA-00 (REI)</button>
+              <button class="pilot-tab" data-pilot="asuka">EVA-02 (ASUKA)</button>
+            </div>
+
+            <!-- Waveform Canvas -->
+            <div class="sync-canvas-container">
+              <canvas id="sync-wave-canvas"></canvas>
+              <div class="sync-overlay-stats">
+                <div class="sync-percentage font-neon" id="sync-rate-percent">58.2%</div>
+                <div class="sync-status text-green" id="sync-status-text">HARMONIC RATIO: STABLE</div>
+              </div>
+            </div>
+
+            <!-- Connection Diagnostics Sliders -->
+            <div class="sync-sliders flex-col gap-5">
+              <div class="slider-row">
+                <label for="slider-harmonic">A10 NERVE HARMONIC:</label>
+                <div class="slider-control">
+                  <input type="range" id="slider-harmonic" min="0" max="100" value="60">
+                  <span class="slider-value" id="val-harmonic">60Hz</span>
+                </div>
+              </div>
+              <div class="slider-row">
+                <label for="slider-noise">PULSE CONDUCTION NOISE:</label>
+                <div class="slider-control">
+                  <input type="range" id="slider-noise" min="0" max="100" value="25">
+                  <span class="slider-value" id="val-noise">25dB</span>
+                </div>
+              </div>
+              <div class="slider-row">
+                <label for="slider-lcl">LCL CORRELATION TEMP:</label>
+                <div class="slider-control">
+                  <input type="range" id="slider-lcl" min="10" max="45" step="0.5" value="36.5">
+                  <span class="slider-value" id="val-lcl">36.5°C</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MAGI SUPERCOMPUTER VOTE DECISION -->
+        <div class="panel-block" id="panel-magi">
+          <div class="panel-title">
+            <span class="title-hex">⬡</span>
+            <h2>MAGI THREE-SYSTEM DECISION ENGINE</h2>
+            <span class="status-indicator active-pulse"></span>
+          </div>
+          <div class="panel-body flex-col gap-10">
+            <div class="magi-computers-grid">
+              <!-- MELCHIOR-1 -->
+              <div class="magi-computer-node" id="magi-melchior">
+                <div class="node-header">
+                  <span class="node-id">01</span>
+                  <h3>MELCHIOR-1</h3>
+                </div>
+                <div class="node-status text-yellow" id="melchior-status">IDLE</div>
+                <div class="node-type font-dim">LOGICAL POLARITY</div>
+              </div>
+
+              <!-- BALTHASAR-2 -->
+              <div class="magi-computer-node" id="magi-balthasar">
+                <div class="node-header">
+                  <span class="node-id">02</span>
+                  <h3>BALTHASAR-2</h3>
+                </div>
+                <div class="node-status text-yellow" id="balthasar-status">IDLE</div>
+                <div class="node-type font-dim">MATERNAL INSTINCT</div>
+              </div>
+
+              <!-- CASPER-3 -->
+              <div class="magi-computer-node" id="magi-casper">
+                <div class="node-header">
+                  <span class="node-id">03</span>
+                  <h3>CASPER-3</h3>
+                </div>
+                <div class="node-status text-yellow" id="casper-status">IDLE</div>
+                <div class="node-type font-dim">FEMININE IDENTITY</div>
+              </div>
+            </div>
+
+            <!-- Interactive Query Box -->
+            <div class="magi-query-box">
+              <label for="input-magi-query" class="font-dim">INPUT DILEMMA / SEC-PROTOCOL TO CONSULT:</label>
+              <div class="query-input-row">
+                <input type="text" id="input-magi-query" placeholder="Contoh: Luncurkan Eva-01 untuk mencegat Angel..." value="Luncurkan Evangelion Unit-01 untuk pertahanan taktis.">
+                <button id="btn-magi-consult" class="terminal-btn">CONSULT</button>
+              </div>
+            </div>
+
+            <!-- Consensus Result Alert -->
+            <div class="magi-consensus-banner text-center" id="magi-consensus-result">
+              CONSENSUS: <span class="text-green font-neon" id="consensus-verdict">PENDING SYSTEM CONSULTATION</span>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- CENTER PANEL: RADAR & BATTLE SIMULATOR -->
+      <section class="panel-center flex-col gap-10">
+        
+        <!-- COMBAT RADAR MAP -->
+        <div class="panel-block flex-grow flex-col" id="panel-radar">
+          <div class="panel-title">
+            <span class="title-hex">⬢</span>
+            <h2>TACTICAL TARGET DISPLAY & SCANNER</h2>
+            <span class="status-indicator active-pulse red-pulse" id="radar-pulse"></span>
+          </div>
+          <div class="panel-body flex-grow flex-col relative" style="min-height: 250px;">
+            
+            <!-- Dynamic Vector Radar Map (Custom SVG element) -->
+            <div class="radar-viewport flex-grow relative" id="radar-viewport">
+              <svg viewBox="0 0 500 300" width="100%" height="100%" class="radar-svg" id="radar-svg">
+                <!-- Circular Grid lines -->
+                <circle cx="250" cy="150" r="130" class="radar-grid" />
+                <circle cx="250" cy="150" r="90" class="radar-grid" />
+                <circle cx="250" cy="150" r="50" class="radar-grid" />
+                
+                <!-- Crosshairs -->
+                <line x1="250" y1="10" x2="250" y2="290" class="radar-grid" />
+                <line x1="50" y1="150" x2="450" y2="150" class="radar-grid" />
+                
+                <!-- Hexagonal Grid Overlay (Faded) -->
+                <path d="M 250,20 L 362.5,85 L 362.5,215 L 250,280 L 137.5,215 L 137.5,85 Z" class="radar-hex" />
+                
+                <!-- NERV Base / Central Dogma Point -->
+                <circle cx="250" cy="150" r="5" class="nerv-base-dot" />
+                <text x="260" y="145" class="radar-label font-neon text-orange">NERV HQ</text>
+
+                <!-- Angel Object -->
+                <g id="angel-group" class="glitch-movement">
+                  <polygon points="380,80 395,95 380,110 365,95" class="angel-dot" id="angel-dot" />
+                  <circle cx="380" cy="95" r="30" class="angel-at-field-circle" id="angel-at-ring" />
+                  <text x="398" y="90" class="radar-label text-red bold">PATTERN: BLUE (RAMIEL)</text>
+                  <text x="398" y="103" class="radar-label font-dim" id="radar-distance">DIST: 42.4km</text>
+                </g>
+
+                <!-- EVANGELION Object -->
+                <g id="eva-group">
+                  <circle cx="210" cy="190" r="6" class="eva-dot" id="eva-dot" />
+                  <text x="180" y="215" class="radar-label text-green bold">EVA-01</text>
+                  <line x1="250" y1="150" x2="210" y2="190" class="umbilical-line" id="umbilical-visual-cable" />
+                </g>
+
+                <!-- Radar Scan Sweep line -->
+                <line x1="250" y1="150" x2="380" y2="80" class="radar-sweep" id="radar-sweep" />
+              </svg>
+
+              <!-- Radar overlay HUD -->
+              <div class="radar-hud-overlay">
+                <div class="hud-top-left text-red" id="hud-alert-banner">
+                  ⚡ WARNING: ANGEL APPROACHING ⚡
+                </div>
+                <div class="hud-top-right text-orange">
+                  AT-FIELD FREQ: 7.24 THz
+                </div>
+              </div>
+            </div>
+
+            <!-- Combat Status Information -->
+            <div class="combat-stats-grid">
+              <div class="status-card border-red">
+                <div class="stat-lbl font-dim">TARGET STATUS</div>
+                <div class="stat-val text-red" id="angel-health-label">ACTIVE (100% LIFE)</div>
+                <div class="progress-bar-container">
+                  <div class="progress-bar bg-red" id="bar-angel-health" style="width: 100%;"></div>
+                </div>
+              </div>
+              <div class="status-card border-green">
+                <div class="stat-lbl font-dim">INTERNAL POWER RESERVE</div>
+                <div class="stat-val text-green" id="power-reserve-timer">5:00.00 (UMBILICAL CONNECTED)</div>
+                <div class="progress-bar-container">
+                  <div class="progress-bar bg-green" id="bar-power-reserve" style="width: 100%;"></div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- WEAPON ACTIVATION PANEL (POSITRON SNIPER RIFLE) -->
+        <div class="panel-block" id="panel-weapon">
+          <div class="panel-title">
+            <span class="title-hex">⬢</span>
+            <h2>EVA-01 POSITRON SNIPER RIFLE SYSTEM</h2>
+            <span class="status-indicator" id="weapon-status-bulb"></span>
+          </div>
+          <div class="panel-body flex-col gap-10">
+            <div class="weapon-control-layout">
+              <!-- Indicators and metrics -->
+              <div class="weapon-metrics">
+                <div class="metric-block">
+                  <span class="lbl">POWER GRID HARMONY:</span>
+                  <span class="val font-neon text-yellow" id="lbl-psr-charge">0%</span>
+                  <div class="charge-bar-container">
+                    <div class="charge-bar-fill" id="bar-psr-charge"></div>
+                  </div>
+                </div>
+                <div class="metric-block">
+                  <span class="lbl">COOLANT PRESSURE:</span>
+                  <span class="val text-green" id="lbl-coolant">NOMINAL (94.2 MPa)</span>
+                </div>
+                <div class="metric-block">
+                  <span class="lbl">RIFLE ALIGNMENT:</span>
+                  <span class="val text-green" id="lbl-alignment">CALIBRATING (99.8%)</span>
+                </div>
+              </div>
+
+              <!-- Firing Actions Buttons -->
+              <div class="weapon-actions-grid">
+                <button class="weapon-btn action-btn text-yellow" id="btn-sever-cable">
+                  🔌 SEVER UMBILICAL CABLE
+                </button>
+                <button class="weapon-btn action-btn text-orange" id="btn-charge-psr" disabled>
+                  ⚡ CHARGE ENERGY GENERATOR
+                </button>
+                <button class="weapon-btn fire-btn disabled" id="btn-fire-psr" disabled>
+                  ✴️ DISCHARGE POSITRON RIFLE
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- RIGHT PANEL: SYSTEM LOGS & DOSSIER DATABASE -->
+      <section class="panel-right flex-col gap-10">
+        
+        <!-- SYSTEM DIAGNOSTICS LOG -->
+        <div class="panel-block flex-grow flex-col" id="panel-logs">
+          <div class="panel-title">
+            <span class="title-hex">⬡</span>
+            <h2>CENTRAL DOGMA SYSTEM DIAGNOSTICS</h2>
+            <span class="status-indicator active-pulse"></span>
+          </div>
+          <div class="panel-body flex-grow flex-col log-wrapper">
+            <!-- Diagnostical scrolling terminal text -->
+            <div class="terminal-log-output" id="system-diagnostic-logs">
+              <div>[SYSTEM]: INITIATING CENTRAL DOGMA BOOTSTRAPPING PROCESS...</div>
+              <div>[SYSTEM]: ESTABLISHING NERVE SYNAPSE CONDUITS TO COGNITIVE CORE...</div>
+              <div>[MAGI]: MELCHIOR-1 ACTIVE. POLARITY CHECK PASS.</div>
+              <div>[MAGI]: BALTHASAR-2 ACTIVE. POLARITY CHECK PASS.</div>
+              <div>[MAGI]: CASPER-3 ACTIVE. POLARITY CHECK PASS.</div>
+              <div>[EVA-01]: LCL TEMPERATE 36.5C - STABLE.</div>
+              <div>[TTACTICAL]: ANGEL DESIGNATED "PATTERN BLUE" DETECTED IN SUB-ORBIT.</div>
+              <div>[SYSTEM]: WAITING FOR SECURITY COMMAND OVERRIDE...</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- DOSSIER DATABASE -->
+        <div class="panel-block" id="panel-dossier" style="height: 320px;">
+          <div class="panel-title">
+            <span class="title-hex">⬡</span>
+            <h2>NERV CONFIDENTIAL INTEL DOSSIER</h2>
+            <span class="status-indicator"></span>
+          </div>
+          <div class="panel-body flex-col gap-10" style="height: calc(100% - 35px);">
+            <!-- Dossier Category Selector -->
+            <div class="dossier-nav-grid">
+              <button class="dossier-tab active" data-cat="pilots">PILOTS</button>
+              <button class="dossier-tab" data-cat="evas">EVANGELIONS</button>
+              <button class="dossier-tab" data-cat="angels">ANGELS</button>
+            </div>
+
+            <!-- Dossier content window -->
+            <div class="dossier-content-viewport flex-grow relative" id="dossier-viewer">
+              <!-- Content gets injected by JS dynamically based on selections -->
+              <div class="dossier-active-content flex-row gap-10">
+                <!-- Visual asset / Wireframe representation -->
+                <div class="dossier-graphic-box relative" id="dossier-visual">
+                  <div class="wireframe-placeholder font-neon">EVA-01</div>
+                </div>
+                <!-- Dossier metadata profile -->
+                <div class="dossier-profile-info flex-col gap-5 flex-grow" id="dossier-meta">
+                  <h3 class="text-orange" id="dossier-title">Shinji Ikari</h3>
+                  <div class="meta-row">
+                    <span class="label">DESIGNATION:</span>
+                    <span class="value" id="meta-designation">Third Child</span>
+                  </div>
+                  <div class="meta-row">
+                    <span class="label">ASSIGNMENT:</span>
+                    <span class="value" id="meta-assignment">Pilot Evangelion Unit-01</span>
+                  </div>
+                  <div class="meta-row">
+                    <span class="label">SYNC RATING:</span>
+                    <span class="value text-green" id="meta-sync">Harmonic Optimal (58.2%)</span>
+                  </div>
+                  <p class="description font-dim" id="dossier-description">
+                    Anak Ketiga. Memiliki keterikatan neurologis yang sangat kuat dengan Evangelion Unit-01. Menunjukkan ketahanan mental fluktuatif namun berpotensi memicu kondisi Berserk dalam keadaan krisis ekstrem.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Dossier Item selector -->
+            <div class="dossier-item-selectors flex-row gap-5" id="dossier-item-nav">
+              <!-- JS injects sub-options: Shinji, Rei, Asuka, etc. -->
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- FOOTER: COMMAND SHELL & ALERTS -->
+    <footer class="system-footer">
+      <div class="terminal-shell-wrapper">
+        <span class="prompt text-red font-neon" id="terminal-prompt">NERV_SEC_SHELL_01#</span>
+        <input type="text" id="terminal-shell-input" class="shell-input" placeholder="Ketik perintah terminal di sini (e.g. 'help', 'deploy eva-01', 'magi override')...">
+        <button class="terminal-btn" id="btn-shell-send">EXECUTE</button>
+      </div>
+      <div class="footer-meta font-dim text-right">
+        NERV TOKYO-3 COMMAND DEPT. SYSTEM BUILD 40.09.2a | MAGI COGNITIVE NETWORK ACTIVE
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- SELF-DESTRUCT MODAL / LOCKDOWN OVERLAY -->
+  <div class="modal-overlay hidden" id="lockdown-modal">
+    <div class="lockdown-card font-neon">
+      <div class="lockdown-header text-center">
+        <span class="warning-symbol">⚠️</span>
+        <h2 class="text-red">NERV HQ SYSTEM LOCKDOWN</h2>
+        <span class="warning-symbol">⚠️</span>
+      </div>
+      <p class="lockdown-message font-dim text-center">
+        PROTOKOL PENGHANCURAN DIRI MAKSIMAL DIPICU.<br>
+        MELCHIOR-1, BALTHASAR-2, CASPER-3 MENYETUJUI PENGHANCURAN DIRI LENGKAP.<br>
+        MEMULAI DETONASI INTI CENTRAL DOGMA...
+      </p>
+      
+      <div class="self-destruct-timer text-center text-red" id="destruct-countdown">
+        10.00
+      </div>
+
+      <div class="lockdown-actions text-center flex-col gap-10">
+        <p class="text-yellow">Ketik <span class="text-white">"override-cancel"</span> di bawah ini untuk membatalkan:</p>
+        <div class="lockdown-input-row">
+          <input type="text" id="input-lockdown-code" placeholder="ENTER OVERRIDE DE-ACTIVATION CODE" class="lockdown-input">
+          <button class="terminal-btn hazard-btn" id="btn-lockdown-abort">ABORT SYSTEM LOCKDOWN</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Javascript entrypoint -->
+  <script src="app.js"></script>
+</body>
+</html>
